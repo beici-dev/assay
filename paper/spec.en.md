@@ -2,7 +2,7 @@
 
 **A verifiable research stack whose deliverable is refusal**
 
-© 2026 beici-dev · Working paper (not peer reviewed)
+© 2026 beici-dev · Working paper (not peer reviewed) · Contact: z1215565586@gmail.com
 
 ---
 
@@ -73,6 +73,8 @@ Five rules:
 3. A `skip` must state why and how to fix it.
 4. No secrets in the output.
 5. The verdict file is written into the project directory and archived with the project.
+
+This version is archived in Zenodo; version DOI: 10.5281/zenodo.25430550; concept DOI: 10.5281/zenodo.25430549.
 
 ## Implementation
 

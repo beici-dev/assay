@@ -2,7 +2,7 @@
 
 **Assay: an audit layer for AI-driven research**
 
-© 2026 beici-dev · 工作论文（未经同行评审）
+© 2026 beici-dev · 工作论文（未经同行评审） · 联系：z1215565586@gmail.com
 
 ---
 
@@ -73,6 +73,8 @@ Assay 协议 v0.1 定义四个阶段：
 3. `skip` 必须写明原因和补救方法。
 4. 输出里不得出现密钥。
 5. verdict 文件写进项目目录，随项目归档。
+
+本版本已归档于 Zenodo，版本 DOI：10.5281/zenodo.25430550；概念 DOI：10.5281/zenodo.25430549。
 
 ## 实现
 
