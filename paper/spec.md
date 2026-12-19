@@ -142,7 +142,7 @@ Assay 协议 v0.1 定义四个阶段：
 verdict: PASS
 ```
 
-另用 `assay geobench smoke` 自检地学基准：24 个任务、3 个轨道，参考答案全部得分 {{runs.geobench_reference_score.value:.1f}}，0 解析错误、0 超时。
+另用 `assay geobench smoke` 自检地学基准：27 个任务、3 个轨道，参考答案全部得分 {{runs.geobench_reference_score.value:.1f}}，0 解析错误、0 超时。
 
 同一项目上不带 allowlist 的首次构建被拒绝：{{runs.op1_first_reject_issues.value:.0f}} 条（`unbound_number` 与 `unexplained_number`），补上 allowlist（推导常数、版本号）后通过。闸门确实会咬人，不是摆设。
 

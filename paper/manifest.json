@@ -1,19 +1,19 @@
 {
   "runs.bench_cases.value": {
     "source": "runs.csv:value",
-    "value": 8.0
+    "value": 14.0
   },
   "runs.bench_caught.value": {
     "source": "runs.csv:value",
-    "value": 4.0
+    "value": 5.0
   },
   "runs.bench_exact.value": {
     "source": "runs.csv:value",
-    "value": 8.0
+    "value": 11.0
   },
   "runs.bench_false_rejects.value": {
     "source": "runs.csv:value",
-    "value": 0.0
+    "value": 2.0
   },
   "runs.bench_missed.value": {
     "source": "runs.csv:value",
@@ -21,7 +21,7 @@
   },
   "runs.bench_rejects.value": {
     "source": "runs.csv:value",
-    "value": 4.0
+    "value": 5.0
   },
   "runs.demo_auc_blocked.value": {
     "source": "runs.csv:value",
@@ -61,7 +61,7 @@
   },
   "runs.geobench_tasks.value": {
     "source": "runs.csv:value",
-    "value": 24.0
+    "value": 27.0
   },
   "runs.geobench_tracks.value": {
     "source": "runs.csv:value",

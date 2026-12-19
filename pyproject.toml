@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "assay-os"
-version = "0.1.0"
+version = "0.2.0"
 description = "An audit layer for AI-driven research: number gate, claim audit, deterministic benchmark and pipeline state in one verdict."
 readme = "README.md"
 license = "MIT"

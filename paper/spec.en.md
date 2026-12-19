@@ -142,7 +142,7 @@ Wilson 95% intervals for the counts: 5/5 caught is [0.57, 1], 11/14 exact is [0.
 verdict: PASS
 ```
 
-`assay geobench smoke` self-checks the geoscience benchmark: 24 tasks, 3 tracks, reference answers all scoring {{runs.geobench_reference_score.value:.1f}}, 0 parse errors, 0 timeouts.
+`assay geobench smoke` self-checks the geoscience benchmark: 27 tasks, 3 tracks, reference answers all scoring {{runs.geobench_reference_score.value:.1f}}, 0 parse errors, 0 timeouts.
 
 A first build of the same project without the allowlist was rejected: {{runs.op1_first_reject_issues.value:.0f}} findings (`unbound_number` and `unexplained_number`); it passed after the allowlist (derived constants, version strings) was supplied. The gate does bite.
 

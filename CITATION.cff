@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use Assay, cite this repository."
 type: software
 title: "Assay: a verifiable research stack"
-version: 0.1.0
-date-released: 2026-12-19
+version: 0.2.0
+date-released: 2026-12-20
 license: MIT
 authors:
   - alias: beici-dev

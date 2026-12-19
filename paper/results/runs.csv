@@ -17,7 +17,7 @@ op1_stages_done,26
 op1_stages_total,26
 op1_gate_numbers,24
 op1_gate_claims,4
-geobench_tasks,24
+geobench_tasks,27
 geobench_tracks,3
 geobench_reference_score,1.0
 op1_first_reject_issues,12

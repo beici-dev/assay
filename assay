@@ -21,7 +21,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 PROTOCOL = "assay/0.1"
 DEFAULT_TIMEOUT = 600
 # 安装后的脚本不在数据目录旁：用 ASSAY_HOME 指向一个仓库检出。
