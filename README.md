@@ -96,6 +96,6 @@ ASSAY_SCIAGENT_DIR=/path/to/sciagent ./assay verify ./my-paper
 - **v0.3**：方法论文（协议 + 案例）· 草稿：[`docs/paper.md`](docs/paper.md)
 - **v1.0**：公开发布
 
-## 许可
+## 版权与许可
 
-本仓库 MIT。各组件仍遵循各自许可证。
+© 2026 beici-dev。本仓库的代码与文本以 MIT 许可发布（见 `LICENSE`）；引用的四个组件仍遵循各自许可证。引用信息见 `CITATION.cff`。

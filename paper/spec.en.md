@@ -2,7 +2,7 @@
 
 **A verifiable research stack whose deliverable is refusal**
 
-beici-dev · 2026 · Working paper (not peer reviewed)
+© 2026 beici-dev · Working paper (not peer reviewed)
 
 ---
 
