@@ -9,3 +9,4 @@ __pycache__/
 /bench/last-run.json
 /paper/assay-verdict.json
 /paper/build/
+/build/
