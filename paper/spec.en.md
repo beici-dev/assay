@@ -8,7 +8,7 @@
 
 ## Abstract
 
-AI scientists can now automate "idea → experiment → paper". The bottleneck on the generation side is shifting from output to credibility: numbers drift in the draft, claims are arithmetically right but misleading, benchmarks use an LLM as judge, and failed calls vanish from the denominator. We present Assay, a protocol and reference implementation that orchestrates existing verification tools into an audit layer whose deliverable is not a paper but a checkable verdict. The protocol defines four stages (number gate, claim audit, deterministic benchmark, research pipeline), three statuses (pass / fail / skip), aggregation rules, and requires every skip to state a reason. The reference implementation composes four independent components without merging their code. We report three evaluations: on a demo paper, the real toolchain returns PASS; on an 8-case "refusal capability" audit bench, the reference auditor is 8/8 exact, catching 4/4 REJECT cases with 0 misses and 0 false rejects; on a real 26-stage research project, all three stages pass. Case studies show that this kind of audit targets exactly the errors that occurred in the author's portfolio and were corrected in public.
+AI scientists can now automate "idea → experiment → paper". The bottleneck on the generation side is shifting from output to credibility: numbers drift in the draft, claims are arithmetically right but misleading, benchmarks use an LLM as judge, and failed calls vanish from the denominator. We present Assay, a protocol and reference implementation that orchestrates existing verification tools into an audit layer whose deliverable is not a paper but a checkable verdict. The protocol defines four stages (number gate, claim audit, deterministic benchmark, research pipeline), three statuses (pass / fail / skip), aggregation rules, and requires every skip to state a reason. The reference implementation composes four independent components without merging their code. We report three evaluations: on a demo paper, the real toolchain returns PASS; on a 14-case "refusal capability" audit bench, the reference auditor catches all 5 REJECT cases with 0 misses, but is 11/14 exact: 2 false rejects, both recorded as known issues; on a real 26-stage research project, all three stages pass. Case studies show that this kind of audit targets exactly the errors that occurred in the author's portfolio and were corrected in public.
 
 ## Introduction
 
@@ -110,7 +110,7 @@ Worth recording is the first run: the auditor **refused** the manuscript because
 
 ### Audit bench (refusal capability)
 
-`bench/cases.json` holds 8 cases: 4 should REJECT, 3 should WARN, and 1 clean manuscript should PASS. Each case supplies a manuscript and result files; the expected verdict and the rules that should fire are fixed.
+`bench/cases.json` holds 14 cases: 5 should REJECT, 4 should WARN, and 5 should PASS. Each case supplies a manuscript and result files; the expected verdict and the rules that should fire are fixed.
 
 Results of the reference auditor (sciagent):
 
@@ -120,14 +120,16 @@ Results of the reference auditor (sciagent):
 
 | metric | result |
 | --- | --- |
-| REJECT caught | 4/4 |
+| REJECT caught | 5/5 |
 | missed | 0 |
-| false rejects | 0 |
-| exact | 8/8 |
+| false rejects | 2 |
+| exact | 11/14 |
 
-Deliberately wrong stub auditors validate the scoring logic itself: an always-PASS stub gets 0/4 caught and 4 missed; an always-REJECT stub gets 4/4 caught and 4 false rejects. Eight cases are enough to validate the protocol, not to rank auditors.
+Deliberately wrong stub auditors validate the scoring logic itself: an always-PASS stub misses every REJECT case; an always-REJECT stub falsely rejects every accepted case. Fourteen cases are enough to validate the protocol, not to rank auditors.
 
-Wilson 95% intervals for the counts: 4/4 caught is [0.51, 1], 8/8 exact is [0.68, 1]. Expected verdicts are derived from the rules, not from the auditor's output; but the rules, the cases and the reference auditor share one author, so this is a self-evaluation and needs external auditors or an independent team to replicate.
+Both false rejects are known rough edges of the rules: number tracing has no context, so a year (2026), an interpreter version (3.14) and digits inside a URL are all treated as unexplained numbers; and an interval written with an en dash (2.1–9.5) is not recognised by the interval rule. These cases are kept, not deleted, as known issues.
+
+Wilson 95% intervals for the counts: 5/5 caught is [0.57, 1], 11/14 exact is [0.52, 0.92]. Expected verdicts are derived from the rules, not from the auditor's output; but the rules, the cases and the reference auditor share one author, so this is a self-evaluation and needs external auditors or an independent team to replicate.
 
 ### Full-stack run
 

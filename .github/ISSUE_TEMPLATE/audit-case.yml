@@ -1,0 +1,27 @@
+name: 审计案例
+description: 贡献一个新的基准案例（该拒绝却漏掉，或该接受却被误杀）
+labels: [bench]
+body:
+  - type: textarea
+    id: manuscript
+    attributes:
+      label: 手稿片段
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: 结果文件
+      description: 文件名与内容
+  - type: dropdown
+    id: expected
+    attributes:
+      label: 期望 verdict
+      options: [REJECT, WARN, PASS]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 为什么
+      description: 这个案例来自哪类真实错误？

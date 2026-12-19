@@ -46,9 +46,9 @@ def arch():
 
 def bench():
     auditors = ["always PASS", "always REJECT", "sciagent"]
-    caught = [0, 4, 4]
-    missed = [4, 0, 0]
-    false_rej = [0, 4, 0]
+    caught = [0, 5, 5]
+    missed = [5, 0, 0]
+    false_rej = [0, 9, 2]
     x = range(len(auditors))
     w = 0.25
     fig, ax = plt.subplots(figsize=(7, 3.6))
@@ -57,7 +57,7 @@ def bench():
     ax.bar([i + w for i in x], false_rej, w, label="false rejects", color="#c98a2b")
     ax.set_xticks(list(x), auditors)
     ax.set_ylabel("cases")
-    ax.set_title("Audit bench: 8 cases (4 REJECT, 3 WARN, 1 PASS)")
+    ax.set_title("Audit bench: 14 cases (5 REJECT, 4 WARN, 5 PASS)")
     ax.legend(fontsize=8)
     ax.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()

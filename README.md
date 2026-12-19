@@ -2,6 +2,8 @@
 
 > 一个会拒绝出稿的科研工作流。
 
+[![CI](https://github.com/beici-dev/assay/actions/workflows/ci.yml/badge.svg)](https://github.com/beici-dev/assay/actions/workflows/ci.yml)
+
 Assay 把四个独立的可验证工具编排进同一条流程，对一篇论文项目做一次「化验」，输出统一的 verdict。
 
 ## 四个组件

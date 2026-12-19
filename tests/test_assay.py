@@ -134,19 +134,26 @@ class BenchTest(Base):
         self.assertIn(str(self.case_count()), r.stdout)
         self.assertIn("未指定 --auditor", r.stdout)
 
+    def case_counts(self) -> tuple[int, int]:
+        cases = json.loads((ASSAY.parent / "bench" / "cases.json").read_text(encoding="utf-8"))["cases"]
+        rejects = sum(1 for c in cases if c["expected"]["verdict"] == "REJECT")
+        return rejects, len(cases) - rejects
+
     def test_pass_stub_misses_all_rejects(self):
+        rejects, _ = self.case_counts()
         stub = self.stub("echo '{\"verdict\":\"PASS\",\"rules\":[]}'")
         r = run("bench", "--auditor", stub)
         self.assertEqual(r.returncode, 1)
         s = self.last_run()["summary"]
-        self.assertEqual((s["caught"], s["missed"], s["false_rejects"]), (0, 4, 0))
+        self.assertEqual((s["caught"], s["missed"], s["false_rejects"]), (0, rejects, 0))
 
     def test_reject_stub_false_rejects(self):
+        rejects, accepts = self.case_counts()
         stub = self.stub("echo '{\"verdict\":\"REJECT\",\"rules\":[]}'")
         r = run("bench", "--auditor", stub)
         self.assertEqual(r.returncode, 1)
         s = self.last_run()["summary"]
-        self.assertEqual((s["caught"], s["false_rejects"]), (4, 4))
+        self.assertEqual((s["caught"], s["false_rejects"]), (rejects, accepts))
 
 
 class PipelineTest(Base):

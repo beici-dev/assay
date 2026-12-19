@@ -1,0 +1,8 @@
+{
+  "title": "Assay: a verifiable research stack",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [{ "name": "beici-dev" }],
+  "description": "An audit layer for AI-driven research: number gate, claim audit, deterministic geoscience benchmark and research pipeline state in one checkable verdict. The deliverable is refusal, not output.",
+  "keywords": ["research reproducibility", "audit", "provenance", "geoscience", "LLM evaluation"]
+}

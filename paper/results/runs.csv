@@ -1,10 +1,10 @@
 metric,value
-bench_cases,8
-bench_rejects,4
-bench_caught,4
+bench_cases,14
+bench_rejects,5
+bench_caught,5
 bench_missed,0
-bench_false_rejects,0
-bench_exact,8
+bench_false_rejects,2
+bench_exact,11
 demo_claimforge_checked,5
 demo_claimforge_unexplained,0
 demo_sciagent_claims,3

@@ -89,6 +89,60 @@
       "expected": { "verdict": "PASS", "rules": [] },
       "source": "完整对照",
       "rationale": "所有数字可溯源，切分方式、区块大小、残差变程与网格依赖都写清楚了。"
+    },
+    {
+      "id": "multilingual-no-split",
+      "title": "中文手稿：AUC 未说明切分方式",
+      "manuscript": "# 模型评估\n\n我们的模型取得了 AUC 0.93，明显优于基线。\n",
+      "results": { "cv.csv": "metric,value\nauc,0.93\n" },
+      "expected": { "verdict": "REJECT", "rules": ["auc_without_stated_split"] },
+      "source": "多语言压力测试",
+      "rationale": "人类读者会拒绝；规则是英文措辞，可能会漏。"
+    },
+    {
+      "id": "year-and-version",
+      "title": "年份与版本号不是测量值",
+      "manuscript": "# Methods\n\nIn 2026 we ran the audit with Python 3.14 on 48,980 samples; random 5-fold cross-validation gave AUC 0.922 and blocked cross-validation on 110 km blocks gave 0.876, with a residual range of 379.8 km.\n",
+      "results": { "cv.csv": "metric,value\nn_samples,48980\nfolds,5\nauc_random,0.922\nauc_blocked,0.876\nblock_km,110\nresidual_range_km,379.8\n" },
+      "expected": { "verdict": "PASS", "rules": [] },
+      "source": "数字溯源压力测试",
+      "rationale": "年份与解释器版本不是测量值，不应算作未溯源数字。"
+    },
+    {
+      "id": "en-dash-interval",
+      "title": "破折号区间不被识别",
+      "manuscript": "# Fe-Mn enrichment\n\nAmong samples with both Fe and Mn measured, 35.4% are enriched (dataset-clustered 95% interval 2.1–9.5).\n",
+      "results": { "enrichment.csv": "metric,value\nfraction_enriched,0.354\ninterval_lo,2.1\ninterval_hi,9.5\nconfidence,95\n" },
+      "expected": { "verdict": "PASS", "rules": [] },
+      "source": "区间格式压力测试",
+      "rationale": "给出了区间，只是用了常见的短破折号；规则的正则只认逗号或 ±。"
+    },
+    {
+      "id": "percent-representation",
+      "title": "百分比与比例互认",
+      "manuscript": "# Enrichment\n\nAmong measured samples, 26.2% are enriched in both Fe and Mn.\n",
+      "results": { "enrichment.csv": "metric,value\nfraction_enriched,0.262\n" },
+      "expected": { "verdict": "WARN", "rules": ["proportion_without_interval"] },
+      "source": "sciagent 的两表示匹配",
+      "rationale": "0.262 以 26.2% 写出应能溯源；没有区间则应是 WARN。"
+    },
+    {
+      "id": "url-number",
+      "title": "URL 里的数字不算测量值",
+      "manuscript": "# Data\n\nArchived at https://example.org/records/25386952; random 5-fold cross-validation gave AUC 0.922 and blocked cross-validation on 110 km blocks gave 0.876, residual range 379.8 km.\n",
+      "results": { "cv.csv": "metric,value\nfolds,5\nauc_random,0.922\nauc_blocked,0.876\nblock_km,110\nresidual_range_km,379.8\n" },
+      "expected": { "verdict": "PASS", "rules": [] },
+      "source": "URL 屏蔽",
+      "rationale": "URL 中的数字不应被当作数字报告。"
+    },
+    {
+      "id": "blocked-only",
+      "title": "只报分块结果",
+      "manuscript": "# Spatial validation\n\nBlocked cross-validation on 110 km blocks gives AUC 0.876, with a residual range of 379.8 km.\n",
+      "results": { "cv.csv": "metric,value\nauc_blocked,0.876\nblock_km,110\nresidual_range_km,379.8\n" },
+      "expected": { "verdict": "PASS", "rules": [] },
+      "source": "规则对称性",
+      "rationale": "分块结果单独报告是保守的，不应触发“随机切分没有对照”的规则。"
     }
   ]
 }
