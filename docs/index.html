@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assay · 可验证科研栈</title>
+<style>
+  :root { --fg:#1f2933; --muted:#5f6b76; --line:#dfe3e8; --bg:#fbfcfe; --accent:#0f4d92; --ok:#2a6f4e; --warn:#b26a00; --bad:#b23b3b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.7 -apple-system,"Segoe UI","Noto Sans SC",sans-serif; color:var(--fg); background:var(--bg); }
+  main { max-width:860px; margin:0 auto; padding:56px 24px 72px; }
+  h1 { font-size:40px; margin:0 0 8px; letter-spacing:-.5px; }
+  h1 span { color:var(--accent); }
+  .tagline { font-size:20px; color:var(--muted); margin:0 0 20px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:40px; }
+  .chip { font-size:13px; border:1px solid var(--line); border-radius:999px; padding:3px 12px; color:var(--muted); background:#fff; }
+  .chip b { color:var(--ok); font-weight:600; }
+  h2 { font-size:22px; margin:44px 0 12px; }
+  p { margin:0 0 14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card b { display:block; margin-bottom:4px; }
+  .card small { color:var(--muted); }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:9px 14px; border-bottom:1px solid var(--line); font-size:15px; }
+  th { background:#f3f6fa; font-weight:600; }
+  tr:last-child td { border-bottom:none; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); }
+  pre { background:#0f1720; color:#dbe4ee; padding:16px 18px; border-radius:10px; overflow:auto; font-size:14px; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  a { color:var(--accent); }
+  .links a { margin-right:18px; }
+  footer { margin-top:56px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Assay <span>·</span></h1>
+  <p class="tagline">一个会拒绝出稿的科研工作流。<br>agent 负责写代码，你负责开公司。</p>
+  <div class="chips">
+    <span class="chip">v0.1.0</span>
+    <span class="chip">MIT</span>
+    <span class="chip">CI <b>passing</b></span>
+    <span class="chip">零依赖</span>
+  </div>
+
+  <p>Assay 把四个独立的可验证工具编排进同一条流程，对一篇论文项目做一次「化验」，输出统一的 verdict：<b>数字没有出处，就不出稿。</b></p>
+
+  <h2>四个阶段，一个 verdict</h2>
+  <div class="grid">
+    <div class="card"><b>numbers</b><small>claimforge：每个小数必须由命名槽位从结果文件渲染</small></div>
+    <div class="card"><b>claims</b><small>sciagent：数字溯源 + claim 规则</small></div>
+    <div class="card"><b>bench</b><small>geoveribench：地学微任务，确定性评分</small></div>
+    <div class="card"><b>pipeline</b><small>op1-pipeline：阶段状态与闸门 verdict</small></div>
+  </div>
+
+  <h2>审计基准（拒绝能力）</h2>
+  <table>
+    <tr><th>指标</th><th>参考审计器</th></tr>
+    <tr><td>捕获 REJECT</td><td class="ok">5/5</td></tr>
+    <tr><td>漏掉</td><td>0</td></tr>
+    <tr><td>误杀（已记录）</td><td class="warn">2</td></tr>
+    <tr><td>完全一致</td><td>11/14</td></tr>
+  </table>
+  <p><small>14 个案例只够验证协议，不够给审计器排名。两个误杀是已知的规则粗糙之处：年份/版本号/URL 数字、短破折号区间。</small></p>
+
+  <h2>快速开始</h2>
+  <pre><code>git clone https://github.com/beici-dev/assay
+cd assay
+./assay status
+ASSAY_SCIAGENT_DIR=/path/to/sciagent ./assay verify examples/paper-demo</code></pre>
+
+  <h2>阅读</h2>
+  <p class="links">
+    <a href="https://github.com/beici-dev/assay">GitHub</a>
+    <a href="https://github.com/beici-dev/assay/blob/main/docs/paper.md">方法论文</a>
+    <a href="https://github.com/beici-dev/assay/blob/main/docs/PROTOCOL.md">协议</a>
+    <a href="https://github.com/beici-dev/assay/blob/main/docs/AUDIT-BENCH.md">审计基准</a>
+    <a href="https://github.com/beici-dev/assay/blob/main/docs/CHARTER.md">宪章</a>
+  </p>
+
+  <footer>© 2026 beici-dev · MIT · 闸门证明出处，不证明真实性。</footer>
+</main>
+</body>
+</html>
