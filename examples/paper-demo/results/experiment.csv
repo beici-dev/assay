@@ -1,0 +1,9 @@
+metric,value
+n_samples,48980
+folds,5
+auc_random,0.8024
+auc_blocked,0.6945
+inflation,0.1079
+block_km,110
+block_deg,1.0
+residual_range_km,379.8

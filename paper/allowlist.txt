@@ -1,0 +1,40 @@
+# 正文中的外部引用、版本号与解释器版本，每行一个，理由写在 # 后面
+# 版本号
+0.1 # 版本号 v0.1（Assay 协议、geoveribench v0.1）
+0.2 # 版本号 v0.2
+0.3 # 版本号 v0.3
+3.14 # Python 解释器版本号，非测量值
+3.0 # 许可证版本号 AGPL-3.0
+2.0 # 许可证版本号 Apache-2.0
+5.1 # 章节编号
+5.2 # 章节编号
+5.3 # 章节编号
+# 引自 sciagent README 的 BC 示例
+0.931 # 同一数据的随机切分 AUC（sciagent README）
+0.881 # 同一数据的分块切分 AUC（sciagent README）
+# 引自 minform README 的公开纠正记录
+0.878 # 早期版本的 Fe3+
+76.0 # 早期版本的 Mg#
+0.700533 # 修正后的 Fe3+
+72.6609 # 修正后的 Mg#
+# 引自 sedchem README 的公开更正
+14.8 # 未做单位修正时的富集比例
+4.9 # 修正后的富集比例
+2.1 # 数据集聚类区间的下界
+9.5 # 数据集聚类区间的上界
+# 引自 bc-prospectivity README
+0.0067 # 1,000 行区块的膨胀
+0.1107 # 50,000 行区块的膨胀
+# 其余外部引用与常量
+2026 # 年份
+22 # Node 主版本号
+16 # bc-prospectivity 中的「因子 16」
+304 # sedchem 引用计数
+8653 # sedchem 引用的样品总数（8,653）
+2052 # sedchem 引用的分母（2,052）
+1000 # bc-prospectivity 区块行数下界（1,000）
+50000 # bc-prospectivity 区块行数上界（50,000）
+439 # ore-aggregation 已审计数字个数
+1.3 # claimforge 版本号
+0.51 # Wilson 95% 区间下界（4/4）
+0.68 # Wilson 95% 区间下界（8/8）

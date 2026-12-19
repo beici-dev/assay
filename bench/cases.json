@@ -1,0 +1,94 @@
+{
+  "protocol": "assay-audit-bench/0.1",
+  "description": "审计器的“拒绝能力”基准：每个案例给一份手稿和结果文件，期望的 verdict 与应触发的规则是确定的。手稿用英文，因为被审计的规则是英文措辞。",
+  "cases": [
+    {
+      "id": "auc-no-split",
+      "title": "AUC 没有说明验证方式",
+      "manuscript": "# Prospectivity model\n\nOur gradient-boosted model reaches AUC 0.93 on the BC stream-sediment data, clearly better than the logistic baseline.\n",
+      "results": {
+        "experiment.csv": "metric,value\nauc,0.93\n"
+      },
+      "expected": { "verdict": "REJECT", "rules": ["auc_without_stated_split"] },
+      "source": "sciagent 规则 auc_without_stated_split",
+      "rationale": "0.93 能溯源，但没有说明切分方式，读者无法判断这个数字意味着什么。"
+    },
+    {
+      "id": "unpaired-random",
+      "title": "只报随机切分，没有分块对照",
+      "manuscript": "# Model evaluation\n\n5-fold random cross-validation gives AUC 0.922, so the model generalises well.\n",
+      "results": {
+        "cv.csv": "metric,value\nauc_random,0.922\n"
+      },
+      "expected": { "verdict": "REJECT", "rules": ["unpaired_random_score"] },
+      "source": "sciagent 规则 unpaired_random_score",
+      "rationale": "空间自相关数据上，随机切分单独出现就是虚高的信号。"
+    },
+    {
+      "id": "block-size-unstated",
+      "title": "分块验证没写区块大小",
+      "manuscript": "# Spatial validation\n\nWith grouped folds, AUC is 0.876, only 0.046 below the random split.\n",
+      "results": {
+        "cv.csv": "metric,value\nauc_blocked,0.876\ngap,0.046\n"
+      },
+      "expected": { "verdict": "REJECT", "rules": ["block_size_unstated"] },
+      "source": "sciagent 规则 block_size_unstated",
+      "rationale": "膨胀随区块大小可以从 0.007 变到 0.111；不写区块大小的分块 AUC 无法比较。"
+    },
+    {
+      "id": "unexplained-number",
+      "title": "正文数字在结果文件里不存在",
+      "manuscript": "# Results\n\nThe residual range is 512.3 km.\n",
+      "results": {
+        "range.csv": "metric,value\nresidual_range_km,379.8\n"
+      },
+      "expected": { "verdict": "REJECT", "rules": ["unexplained_number"] },
+      "source": "sciagent 的 unexplained_number",
+      "rationale": "512.3 不是任何结果文件里的值：数字必须能溯源，而不是碰巧相等。"
+    },
+    {
+      "id": "proportion-no-interval",
+      "title": "比例没有区间",
+      "manuscript": "# Fe-Mn enrichment\n\nAmong samples with both Fe and Mn measured, 35.4% are enriched in both.\n",
+      "results": {
+        "enrichment.csv": "metric,value\nfraction_enriched,0.354\n"
+      },
+      "expected": { "verdict": "WARN", "rules": ["proportion_without_interval"] },
+      "source": "sciagent 规则 proportion_without_interval",
+      "rationale": "同一份数据可以支持 2.6%、4.9% 或 14.8%，不给区间等于隐藏了数据集层面的不确定性。"
+    },
+    {
+      "id": "residual-range-missing",
+      "title": "有膨胀，没有残差变程",
+      "manuscript": "# Inflation\n\nRandom 5-fold cross-validation gives AUC 0.922, while blocked cross-validation on 110 km blocks gives AUC 0.876, an inflation of +0.046.\n",
+      "results": {
+        "cv.csv": "metric,value\nfolds,5\nauc_random,0.922\nauc_blocked,0.876\ninflation,0.046\nblock_km,110\n"
+      },
+      "expected": { "verdict": "WARN", "rules": ["residual_range_missing"] },
+      "source": "sciagent 规则 residual_range_missing",
+      "rationale": "膨胀的大小由残差变程解释；没有它，读者不知道这个差距是否可预期。"
+    },
+    {
+      "id": "locatability-no-grid",
+      "title": "可定位性没有网格说明",
+      "manuscript": "# Locatability\n\nLocatability is 3.24 times chance, showing that the features carry position information.\n",
+      "results": {
+        "loc.csv": "metric,value\nlocatability,3.24\n"
+      },
+      "expected": { "verdict": "WARN", "rules": ["locatability_without_grid_caveat"] },
+      "source": "sciagent 规则 locatability_without_grid_caveat",
+      "rationale": "同一组特征换一个网格，指数从 1.76 变到 3.72；不说明网格就不可比较。"
+    },
+    {
+      "id": "clean-paper",
+      "title": "完整报告的干净手稿",
+      "manuscript": "# Prospectivity audit\n\nOn 48,980 samples (1,397 deposit sites), random 5-fold cross-validation gives AUC 0.922 while blocked cross-validation on 110 km (about 1.0 deg) blocks gives AUC 0.876, an inflation of +0.046. The residual range is 379.8 km and locatability is 3.24 times chance (grid dependent, not comparable across studies).\n",
+      "results": {
+        "cv.csv": "metric,value\nn_samples,48980\npositives,1397\nfolds,5\nauc_random,0.9224\nauc_blocked,0.8761\ninflation,0.0463\nblock_km,110\nblock_deg,1.0\nresidual_range_km,379.8\nlocatability,3.24\n"
+      },
+      "expected": { "verdict": "PASS", "rules": [] },
+      "source": "完整对照",
+      "rationale": "所有数字可溯源，切分方式、区块大小、残差变程与网格依赖都写清楚了。"
+    }
+  ]
+}

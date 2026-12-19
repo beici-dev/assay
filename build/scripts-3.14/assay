@@ -1,0 +1,516 @@
+#!python
+"""Assay · 可验证科研栈的编排器 (v0.1)
+
+把独立的可验证工具串成一条可审计的流程：
+  claimforge    数字闸门
+  sciagent      手稿审计
+  geoveribench  确定性基准
+  op1-pipeline  研究流水线
+
+组合，不合并：各组件的代码和许可证留在各自仓库。
+"""
+from __future__ import annotations
+
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+VERSION = "0.1.0"
+PROTOCOL = "assay/0.1"
+DEFAULT_TIMEOUT = 600
+# 安装后的脚本不在数据目录旁：用 ASSAY_HOME 指向一个仓库检出。
+ROOT = Path(os.environ.get("ASSAY_HOME") or Path(__file__).resolve().parent).expanduser()
+
+
+# ---------- 工具发现 ----------
+
+def env_cmd(name: str, default: str) -> list[str]:
+    return shlex.split(os.environ.get(name, default))
+
+
+def claimforge_cmd() -> list[str]:
+    return env_cmd("ASSAY_CLAIMFORGE_CMD", "claimforge")
+
+
+def sciagent_cmd() -> list[str] | None:
+    override = os.environ.get("ASSAY_SCIAGENT_CMD", "")
+    if override:
+        return shlex.split(override)
+    d = os.environ.get("ASSAY_SCIAGENT_DIR", "")
+    if d:
+        return ["node", str(Path(d).expanduser() / "cli.mjs")]
+    return None
+
+
+def can_run(cmd: list[str]) -> bool:
+    exe = cmd[0]
+    if os.sep in exe:
+        return Path(exe).exists()
+    return shutil.which(exe) is not None
+
+
+def geoveribench_available() -> bool:
+    try:
+        return subprocess.run(
+            [sys.executable, "-c", "import geoveribench"],
+            capture_output=True, timeout=30,
+        ).returncode == 0
+    except (subprocess.TimeoutExpired, OSError):
+        return False
+
+
+# ---------- 阶段 ----------
+
+def skip(name: str, tool: str, reason: str, fix: str = "") -> dict:
+    stage = {"name": name, "tool": tool, "status": "skip", "reason": reason}
+    if fix:
+        stage["fix"] = fix
+    return stage
+
+
+def run_stage(name: str, tool: str, cmd: list[str], cwd: Path) -> dict:
+    t0 = time.time()
+    base = {"name": name, "tool": tool}
+    try:
+        p = subprocess.run(
+            cmd, cwd=str(cwd), capture_output=True, text=True,
+            timeout=DEFAULT_TIMEOUT,
+        )
+    except FileNotFoundError:
+        return {**base, "status": "skip", "reason": f"命令不存在：{cmd[0]}"}
+    except subprocess.TimeoutExpired:
+        return {**base, "status": "fail", "reason": f"超时（{DEFAULT_TIMEOUT}s）"}
+
+    tail = "\n".join((p.stdout + "\n" + p.stderr).strip().splitlines()[-15:])
+    return {
+        **base,
+        "status": "pass" if p.returncode == 0 else "fail",
+        "exit_code": p.returncode,
+        "duration_s": round(time.time() - t0, 1),
+        "cmd": " ".join(shlex.quote(c) for c in cmd),
+        "output_tail": tail,
+    }
+
+
+def stage_numbers(paper: Path) -> dict:
+    cf = claimforge_cmd()
+    if not can_run(cf):
+        return skip("numbers", "claimforge", "claimforge 不可用",
+                    "pip install claimforge 或设置 ASSAY_CLAIMFORGE_CMD")
+    spec, manifest = paper / "spec.md", paper / "manifest.json"
+    if not (spec.is_file() and manifest.is_file()):
+        return skip("numbers", "claimforge", "缺少 spec.md 或 manifest.json",
+                    "用 claimforge scan results 生成 manifest")
+    out = paper / "build" / "assay"
+    cmd = cf + ["build", str(spec), "-m", str(manifest), "-o", str(out)]
+    allow = paper / "allowlist.txt"
+    if allow.is_file():
+        cmd += ["--allowlist", str(allow)]
+    return run_stage("numbers", "claimforge", cmd, cwd=paper)
+
+
+def find_manuscript(paper: Path) -> Path | None:
+    for rel in ("build/paper.md", "paper.md", "manuscript.md", "draft.md"):
+        p = paper / rel
+        if p.is_file():
+            return p
+    for p in sorted(paper.glob("build/*.md")):
+        return p
+    return None
+
+
+def stage_claims(paper: Path) -> dict:
+    cmd = sciagent_cmd()
+    if cmd is None:
+        return skip("claims", "sciagent", "未设置 ASSAY_SCIAGENT_DIR",
+                    "export ASSAY_SCIAGENT_DIR=/path/to/sciagent")
+    if not can_run(cmd):
+        return skip("claims", "sciagent", "找不到 node 或 cli.mjs",
+                    "确认 sciagent 目录和 node 已安装")
+    manuscript = find_manuscript(paper)
+    if manuscript is None:
+        return skip("claims", "sciagent", "项目里没有手稿（*.md）",
+                    "先生成手稿，例如 claimforge build")
+    results = paper / "results"
+    args = cmd + ["audit", str(manuscript), "--json"]
+    if results.is_dir():
+        args += ["--results", str(results)]
+    allow = paper / "allowlist.txt"
+    if allow.is_file():
+        nums: list[str] = []
+        for line in allow.read_text(encoding="utf-8").splitlines():
+            line = line.split("#", 1)[0]
+            nums += [x for x in line.replace(",", " ").split() if x]
+        if nums:
+            args += ["--allow", ",".join(nums)]
+    return run_stage("claims", "sciagent", args, cwd=paper)
+
+
+# ---------- 命令 ----------
+
+INIT_FILES = {
+    "spec.md": """# 论文标题
+
+在 {{experiment.n_samples}} 个样品上，随机交叉验证 AUC 为 {{experiment.auc_random:.3f}}，
+分块交叉验证（{{experiment.block_km:.0f}} km 区块）为 {{experiment.auc_blocked:.3f}}。
+""",
+    "results/experiment.csv": """metric,value
+n_samples,48980
+auc_random,0.8024
+auc_blocked,0.6945
+block_km,110
+""",
+    "README.md": """# 我的论文项目
+
+由 `assay init` 生成。
+
+## 流程
+
+1. 把结果写进 `results/`（CSV/JSON）。
+2. 用 claimforge 生成 manifest 并构建手稿：
+   `claimforge scan results -o manifest.json`
+   `claimforge build spec.md -m manifest.json -o build`
+3. 审计：
+   `assay verify .`
+
+`spec.md` 里的每个小数都必须是槽位（如 `{{experiment.auc_random:.3f}}`），不能手打。
+""",
+}
+
+
+def cmd_init(args: list[str]) -> int:
+    force = "--force" in args
+    positional = [a for a in args if a != "--force"]
+    if not positional:
+        print("用法：assay init <目录> [--force]", file=sys.stderr)
+        return 2
+    target = Path(positional[0]).expanduser().resolve()
+    if target.exists() and any(target.iterdir()) and not force:
+        print(f"目录非空：{target}（加 --force 覆盖）", file=sys.stderr)
+        return 2
+    for rel, text in INIT_FILES.items():
+        p = target / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        if p.exists() and not force:
+            continue
+        p.write_text(text, encoding="utf-8")
+    print(f"已创建论文项目：{target}")
+    print("下一步：")
+    print("  1. 把结果写进 results/")
+    print("  2. claimforge scan results -o manifest.json")
+    print("     claimforge build spec.md -m manifest.json -o build")
+    print("  3. assay verify .")
+    return 0
+
+
+def aggregate(stages: list[dict]) -> str:
+    statuses = [s["status"] for s in stages]
+    if "fail" in statuses:
+        return "REJECT"
+    if statuses and all(s == "pass" for s in statuses):
+        return "PASS"
+    if statuses and all(s == "skip" for s in statuses):
+        return "EMPTY"
+    return "PARTIAL"
+
+
+def cmd_status(_args: list[str]) -> int:
+    rows = [
+        ("claimforge", can_run(claimforge_cmd()), " ".join(claimforge_cmd())),
+        ("sciagent", sciagent_cmd() is not None and can_run(sciagent_cmd()), "ASSAY_SCIAGENT_DIR 未设置" if sciagent_cmd() is None else " ".join(sciagent_cmd())),
+        ("geoveribench", geoveribench_dir() is not None, str(geoveribench_dir() or "ASSAY_GEOVERIBENCH_DIR 未设置")),
+        ("op1-pipeline", False, "v0.2 接入"),
+    ]
+    for name, ok, how in rows:
+        mark = "可用" if ok else "不可用"
+        print(f"{name:<14} {mark:<6} {how}")
+    return 0
+
+
+def cmd_verify(args: list[str]) -> int:
+    paper = Path(args[0] if args else ".").expanduser().resolve()
+    if not paper.is_dir():
+        print(f"不是目录：{paper}", file=sys.stderr)
+        return 2
+
+    stages = [stage_numbers(paper), stage_claims(paper), stage_pipeline(paper)]
+    verdict = aggregate(stages)
+
+    record = {
+        "protocol": PROTOCOL,
+        "assay_version": VERSION,
+        "project": paper.name,
+        "finished_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "verdict": verdict,
+        "stages": stages,
+    }
+    out = paper / "assay-verdict.json"
+    out.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    print(f"Assay · {paper}")
+    for s in stages:
+        detail = s.get("reason") or s.get("detail") or f"exit {s.get('exit_code')} · {s.get('duration_s')}s"
+        print(f"  [{s['status'].upper():<6}] {s['name']:<8} {s['tool']:<12} {detail}")
+    print(f"verdict: {verdict}")
+    print(f"written: {out}")
+
+    return 1 if verdict == "REJECT" else 0
+
+
+BENCH_CASES = ROOT / "bench" / "cases.json"
+BENCH_WORK = ROOT / "bench" / ".work"
+
+
+def load_bench() -> tuple[list[dict], list[str]]:
+    if not BENCH_CASES.is_file():
+        return [], [f"找不到 {BENCH_CASES}"]
+    data = json.loads(BENCH_CASES.read_text(encoding="utf-8"))
+    cases = data.get("cases", [])
+    problems: list[str] = []
+    seen: set[str] = set()
+    for c in cases:
+        cid = c.get("id", "?")
+        if cid in seen:
+            problems.append(f"{cid}: id 重复")
+        seen.add(cid)
+        for key in ("id", "title", "manuscript", "expected"):
+            if key not in c:
+                problems.append(f"{cid}: 缺少 {key}")
+        verdict = c.get("expected", {}).get("verdict")
+        if verdict not in ("REJECT", "PASS", "WARN"):
+            problems.append(f"{cid}: expected.verdict 必须是 REJECT / PASS / WARN")
+    return cases, problems
+
+
+def materialise(case: dict) -> Path:
+    work = BENCH_WORK / case["id"]
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir(parents=True)
+    (work / "manuscript.md").write_text(case["manuscript"], encoding="utf-8")
+    for name, content in (case.get("results") or {}).items():
+        p = work / "results" / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(content, encoding="utf-8")
+    return work
+
+
+def cmd_bench(args: list[str]) -> int:
+    auditor: list[str] | None = None
+    i = 0
+    while i < len(args):
+        if args[i] == "--auditor" and i + 1 < len(args):
+            auditor = shlex.split(args[i + 1])
+            i += 2
+        else:
+            print('用法：assay bench [--auditor "命令"]', file=sys.stderr)
+            return 2
+
+    cases, problems = load_bench()
+    if problems:
+        for p in problems:
+            print(f"  [问题] {p}", file=sys.stderr)
+        return 1
+    if not cases:
+        print("没有案例", file=sys.stderr)
+        return 1
+
+    print(f"Assay 审计基准 · {len(cases)} 个案例")
+    if auditor is None:
+        for c in cases:
+            print(f"  {c['id']:<24} 期望 {c['expected']['verdict']:<6} {c['title']}")
+        print("未指定 --auditor：只做了校验。")
+        return 0
+
+    rows = []
+    for c in cases:
+        work = materialise(c)
+        try:
+            p = subprocess.run(auditor + [str(work)], capture_output=True,
+                               text=True, timeout=180)
+        except FileNotFoundError:
+            print(f"找不到审计器命令：{auditor[0]}", file=sys.stderr)
+            return 2
+        try:
+            got = json.loads(p.stdout)
+        except json.JSONDecodeError:
+            got = {"verdict": "ERROR", "rules": [],
+                   "raw": (p.stdout or p.stderr)[-300:]}
+        rows.append((c, got))
+        shutil.rmtree(work, ignore_errors=True)
+
+    caught = missed = false_rej = exact = rejects = 0
+    for c, got in rows:
+        exp = c["expected"]["verdict"]
+        gv = got.get("verdict", "ERROR")
+        exp_rules = set(c["expected"].get("rules") or [])
+        got_rules = set(got.get("rules") or [])
+        if exp == "REJECT":
+            rejects += 1
+            if gv == "REJECT":
+                caught += 1
+            else:
+                missed += 1
+        elif gv == "REJECT":
+            false_rej += 1
+        if exp == gv:
+            exact += 1
+        rule_hit = len(exp_rules & got_rules) if exp_rules else 0
+        print(f"  {c['id']:<24} 期望 {exp:<6} 得到 {gv:<6} 规则 {rule_hit}/{len(exp_rules)}")
+
+    print()
+    print(f"  捕获 REJECT   {caught}/{rejects}")
+    print(f"  漏掉          {missed}")
+    print(f"  误杀          {false_rej}")
+    print(f"  完全一致      {exact}/{len(rows)}")
+
+    record = {
+        "protocol": "assay-audit-bench/0.1",
+        "auditor": " ".join(shlex.quote(a) for a in auditor),
+        "finished_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "summary": {"caught": caught, "rejects": rejects, "missed": missed,
+                    "false_rejects": false_rej, "exact": exact, "cases": len(rows)},
+        "cases": [{"id": c["id"], "expected": c["expected"],
+                   "got": {k: got.get(k) for k in ("verdict", "rules")}}
+                  for c, got in rows],
+    }
+    out = ROOT / "bench" / "last-run.json"
+    out.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n",
+                   encoding="utf-8")
+    print(f"\n  -> {out}")
+    return 0 if missed == 0 and false_rej == 0 else 1
+
+
+def geoveribench_dir() -> Path | None:
+    d = Path(os.environ.get("ASSAY_GEOVERIBENCH_DIR", str(Path.home() / "geoveribench"))).expanduser()
+    return d if (d / "src" / "geoveribench").is_dir() else None
+
+
+def cmd_geobench(args: list[str]) -> int:
+    d = geoveribench_dir()
+    if d is None:
+        print("找不到 geoveribench 源码目录（设置 ASSAY_GEOVERIBENCH_DIR）", file=sys.stderr)
+        return 2
+    mode = args[0] if args else "list"
+    env = dict(os.environ, PYTHONPATH=str(d / "src"))
+    base = [sys.executable, "-m", "geoveribench.cli"]
+    if mode == "list":
+        p = subprocess.run(base + ["list"], cwd=str(d), env=env,
+                           capture_output=True, text=True)
+        print(p.stdout or p.stderr, end="")
+        return p.returncode
+    if mode == "smoke":
+        out = BENCH_WORK / "geoveribench-smoke"
+        out.mkdir(parents=True, exist_ok=True)
+        p = subprocess.run(
+            base + ["run", "--reference", "--model", "reference/answer", "--out", str(out)],
+            cwd=str(d), env=env, capture_output=True, text=True)
+        print(p.stdout or p.stderr, end="")
+        return p.returncode
+    print("用法：assay geobench [list|smoke]", file=sys.stderr)
+    return 2
+
+
+def op1_project_dir() -> Path:
+    return Path(os.environ.get("ASSAY_OP1_DIR", str(Path.home() / "op1-pipeline"))).expanduser()
+
+
+def op1_summary(project: Path) -> dict | None:
+    state_p = project / "pipeline" / "state.json"
+    if not state_p.is_file():
+        return None
+    state = json.loads(state_p.read_text(encoding="utf-8"))
+    done = state.get("done") or []
+    total = None
+    cfg = project / "config" / "models.json"
+    if cfg.is_file():
+        total = len((json.loads(cfg.read_text(encoding="utf-8")).get("routes") or {}))
+    gate = {}
+    vp = project / "pipeline" / "verdict.json"
+    if vp.is_file():
+        gate = json.loads(vp.read_text(encoding="utf-8"))
+    return {
+        "stages_done": len(done),
+        "stages_total": total,
+        "last_check": state.get("last_check"),
+        "updated": state.get("updated"),
+        "gate_verdict": gate.get("verdict"),
+        "numbers_checked": (gate.get("numbers") or {}).get("checked"),
+        "numbers_unexplained": (gate.get("numbers") or {}).get("unexplained"),
+        "claims_checks": (gate.get("claims") or {}).get("checks"),
+        "claims_triggered": (gate.get("claims") or {}).get("triggered"),
+        "gate_at": gate.get("at"),
+    }
+
+
+def op1_ok(s: dict) -> bool:
+    return s["last_check"] == "PASS" and s["gate_verdict"] in (None, "PASS")
+
+
+def stage_pipeline(paper: Path) -> dict:
+    s = op1_summary(paper)
+    if s is None:
+        return skip("pipeline", "op1-pipeline", "项目里没有 pipeline/state.json",
+                    "用 op1-pipeline 建立阶段状态")
+    total = f"/{s['stages_total']}" if s["stages_total"] else ""
+    return {
+        "name": "pipeline",
+        "tool": "op1-pipeline",
+        "status": "pass" if op1_ok(s) else "fail",
+        "detail": f"阶段 {s['stages_done']}{total} · last_check {s['last_check']} · 闸门 {s['gate_verdict']}",
+    }
+
+
+def cmd_pipeline(args: list[str]) -> int:
+    project = Path(args[0]).expanduser().resolve() if args else op1_project_dir().resolve()
+    s = op1_summary(project)
+    if s is None:
+        print(f"不是 op1 项目（没有 pipeline/state.json）：{project}", file=sys.stderr)
+        return 2
+    total = f"/{s['stages_total']}" if s["stages_total"] else ""
+    print(f"OP1 pipeline · {project}")
+    print(f"  阶段完成    {s['stages_done']}{total}")
+    print(f"  最近检查    {s['last_check'] or '-'}  ({s['updated'] or '-'})")
+    if s["gate_verdict"]:
+        print(f"  闸门        {s['gate_verdict']} · 数字 {s['numbers_checked']} 检查 / "
+              f"{s['numbers_unexplained']} 未解释 · claim {s['claims_checks']} / "
+              f"{s['claims_triggered']} 触发  ({s['gate_at']})")
+    print(f"  结论        {'PASS' if op1_ok(s) else 'FAIL'}")
+    return 0 if op1_ok(s) else 1
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        print("\n命令：init <目录> | status | verify [项目目录] | bench | geobench [list|smoke] | pipeline [项目目录]")
+        return 0
+    if args[0] in ("-V", "--version"):
+        print(f"assay {VERSION}")
+        return 0
+
+    cmd, rest = args[0], args[1:]
+    if cmd == "init":
+        return cmd_init(rest)
+    if cmd == "status":
+        return cmd_status(rest)
+    if cmd == "verify":
+        return cmd_verify(rest)
+    if cmd == "bench":
+        return cmd_bench(rest)
+    if cmd == "geobench":
+        return cmd_geobench(rest)
+    if cmd == "pipeline":
+        return cmd_pipeline(rest)
+    print(f"未知命令：{cmd}", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

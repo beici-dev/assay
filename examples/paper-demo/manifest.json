@@ -1,0 +1,34 @@
+{
+  "experiment.auc_blocked.value": {
+    "source": "experiment.csv:value",
+    "value": 0.6945
+  },
+  "experiment.auc_random.value": {
+    "source": "experiment.csv:value",
+    "value": 0.8024
+  },
+  "experiment.block_deg.value": {
+    "source": "experiment.csv:value",
+    "value": 1.0
+  },
+  "experiment.block_km.value": {
+    "source": "experiment.csv:value",
+    "value": 110.0
+  },
+  "experiment.folds.value": {
+    "source": "experiment.csv:value",
+    "value": 5.0
+  },
+  "experiment.inflation.value": {
+    "source": "experiment.csv:value",
+    "value": 0.1079
+  },
+  "experiment.n_samples.value": {
+    "source": "experiment.csv:value",
+    "value": 48980.0
+  },
+  "experiment.residual_range_km.value": {
+    "source": "experiment.csv:value",
+    "value": 379.8
+  }
+}

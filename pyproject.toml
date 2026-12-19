@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "assay-os"
+version = "0.1.0"
+description = "An audit layer for AI-driven research: number gate, claim audit, deterministic benchmark and pipeline state in one verdict."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "beici-dev" }]
+
+[project.urls]
+Repository = "https://github.com/beici-dev/assay"
+
+[tool.setuptools]
+script-files = ["assay"]
+packages = []

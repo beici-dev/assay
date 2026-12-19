@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use Assay, cite this repository."
+type: software
+title: "Assay: a verifiable research stack"
+version: 0.1.0
+date-released: 2026-12-19
+license: MIT
+authors:
+  - alias: beici-dev
+    name: "beici-dev"
+repository-code: https://github.com/beici-dev/assay
+abstract: >
+  An orchestration layer that composes number-provenance gates, claim audits,
+  a deterministic geoscience benchmark and research-pipeline state checks into
+  a single checkable verdict; the deliverable is refusal, not output.

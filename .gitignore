@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+/dist/
+*.egg-info/
+/examples/paper-demo/assay-verdict.json
+/examples/paper-demo/build/
+/bench/.work/
+/bench/last-run.json
+/paper/assay-verdict.json
+/paper/build/

@@ -1,0 +1,90 @@
+{
+  "runs.bench_cases.value": {
+    "source": "runs.csv:value",
+    "value": 8.0
+  },
+  "runs.bench_caught.value": {
+    "source": "runs.csv:value",
+    "value": 4.0
+  },
+  "runs.bench_exact.value": {
+    "source": "runs.csv:value",
+    "value": 8.0
+  },
+  "runs.bench_false_rejects.value": {
+    "source": "runs.csv:value",
+    "value": 0.0
+  },
+  "runs.bench_missed.value": {
+    "source": "runs.csv:value",
+    "value": 0.0
+  },
+  "runs.bench_rejects.value": {
+    "source": "runs.csv:value",
+    "value": 4.0
+  },
+  "runs.demo_auc_blocked.value": {
+    "source": "runs.csv:value",
+    "value": 0.6945
+  },
+  "runs.demo_auc_random.value": {
+    "source": "runs.csv:value",
+    "value": 0.8024
+  },
+  "runs.demo_claimforge_checked.value": {
+    "source": "runs.csv:value",
+    "value": 5.0
+  },
+  "runs.demo_claimforge_unexplained.value": {
+    "source": "runs.csv:value",
+    "value": 0.0
+  },
+  "runs.demo_inflation.value": {
+    "source": "runs.csv:value",
+    "value": 0.1079
+  },
+  "runs.demo_residual_range_km.value": {
+    "source": "runs.csv:value",
+    "value": 379.8
+  },
+  "runs.demo_sciagent_claims.value": {
+    "source": "runs.csv:value",
+    "value": 3.0
+  },
+  "runs.demo_sciagent_numbers.value": {
+    "source": "runs.csv:value",
+    "value": 8.0
+  },
+  "runs.geobench_reference_score.value": {
+    "source": "runs.csv:value",
+    "value": 1.0
+  },
+  "runs.geobench_tasks.value": {
+    "source": "runs.csv:value",
+    "value": 24.0
+  },
+  "runs.geobench_tracks.value": {
+    "source": "runs.csv:value",
+    "value": 3.0
+  },
+  "runs.op1_first_reject_issues.value": {
+    "source": "runs.csv:value",
+    "value": 12.0
+  },
+  "runs.op1_gate_claims.value": {
+    "source": "runs.csv:value",
+    "value": 4.0
+  },
+  "runs.op1_gate_numbers.value": {
+    "source": "runs.csv:value",
+    "value": 24.0
+  },
+  "runs.op1_stages_done.value": {
+    "source": "runs.csv:value",
+    "value": 26.0
+  },
+  "runs.op1_stages_total.value": {
+    "source": "runs.csv:value",
+    "value": 26.0
+  }
+}
