@@ -72,12 +72,11 @@ auditor <case-dir>
 SCIAGENT_DIR=~/sciagent ./assay bench --auditor "bench/auditors/sciagent.sh"
 ```
 
-2026-12-19 实测（sciagent 0.1.0，14 个案例）：5/5 REJECT 捕获，0 漏掉，2 误杀，11/14 完全一致。
+2026-12-20 实测（sciagent main，14 个案例）：5/5 REJECT 捕获，0 漏掉，0 误杀，14/14 完全一致。
 
-## 已知问题（记录，不删案例）
+## 已解决的已知问题（案例保留）
 
-- `year-and-version`：年份 2026 与 Python 3.14 被当作未溯源数字（`unexplained_number`）。
-- `url-number`：URL 中的数字被当作未溯源数字（`unexplained_number`）。
-- `en-dash-interval`：`2.1–9.5` 这种短破折号区间不被识别（`proportion_without_interval`）。
+- `year-and-version`、`url-number`：URL、DOI、版本号与年份已从数字溯源中掩蔽，并单独报告掩蔽数量（sciagent PR #3）。
+- `en-dash-interval`：区间正则已接受短破折号 `–`（sciagent PR #3）。
 
 已知限制：sciagent 的 claim 规则只匹配英文措辞，中文手稿里的 random/blocked 不会被识别（AUC 规则本身与语言无关）。
