@@ -63,7 +63,7 @@ AI 科学家已经能生成论文。生成端的瓶颈不再是产出，而是**
 
 ## 接下来 4 周
 
-1. 本地可用性：claimforge / node / sciagent / geoveribench（磁盘允许时再装）。
+1. 本地可用性：claimforge、node、sciagent、geoveribench 已可用；op1-pipeline 待 v0.2 接入。
 2. v0.2 演示论文的项目骨架与 spec、manifest。
 3. 审计基准的案例格式（输入、期望 verdict、触发规则）。
 4. 宪章对应的 README 更新与第一篇公开内容草稿。
