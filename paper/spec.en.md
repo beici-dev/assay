@@ -2,7 +2,7 @@
 
 **A verifiable research stack whose deliverable is refusal**
 
-© 2026 beici-dev · Working paper (not peer reviewed)
+© 2026 beici-dev · Working paper (not peer reviewed) · Contact: z1215565586@gmail.com
 
 ---
 

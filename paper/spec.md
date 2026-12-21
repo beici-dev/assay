@@ -2,7 +2,7 @@
 
 **Assay: an audit layer for AI-driven research**
 
-© 2026 beici-dev · 工作论文（未经同行评审）
+© 2026 beici-dev · 工作论文（未经同行评审） · 联系：z1215565586@gmail.com
 
 ---
 
