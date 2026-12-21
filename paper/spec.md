@@ -2,7 +2,7 @@
 
 **Assay: an audit layer for AI-driven research**
 
-© 2026 beici-dev · 工作论文（未经同行评审） · 联系：z1215565586@gmail.com
+© 2026 beici-dev · 工作论文（未经同行评审）
 
 ---
 
@@ -96,7 +96,7 @@ Assay 协议 v0.1 定义四个阶段：
 
 ## 评估
 
-所有运行均在单台 Ubuntu 笔记本上完成，2026 年，Python 3.14，Node 22。工具版本：claimforge 1.3、sciagent 0.1、geoveribench 0.2。
+所有运行使用 Python 3.14，Node 22。工具版本：claimforge 1.3、sciagent 0.1、geoveribench 0.2。
 
 ### 端到端演示
 

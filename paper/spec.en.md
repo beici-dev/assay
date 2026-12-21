@@ -2,7 +2,7 @@
 
 **A verifiable research stack whose deliverable is refusal**
 
-© 2026 beici-dev · Working paper (not peer reviewed) · Contact: z1215565586@gmail.com
+© 2026 beici-dev · Working paper (not peer reviewed)
 
 ---
 
@@ -96,7 +96,7 @@ This version is archived in Zenodo; version DOI: 10.5281/zenodo.25430550; concep
 
 ## Evaluation
 
-All runs were on a single Ubuntu laptop, 2026, Python 3.14, Node 22. Tool versions: claimforge 1.3, sciagent 0.1, geoveribench 0.2.
+All runs used Python 3.14 and Node 22. Tool versions: claimforge 1.3, sciagent 0.1, geoveribench 0.2.
 
 ### End-to-end demo
 
