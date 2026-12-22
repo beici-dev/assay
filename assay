@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assay · 可验证科研栈的编排器 (v0.1)
+"""Assay · 可验证科研栈的编排器
 
 把独立的可验证工具串成一条可审计的流程：
   claimforge    数字闸门
@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -21,11 +22,29 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "0.2.0"
 PROTOCOL = "assay/0.1"
 DEFAULT_TIMEOUT = 600
 # 安装后的脚本不在数据目录旁：用 ASSAY_HOME 指向一个仓库检出。
 ROOT = Path(os.environ.get("ASSAY_HOME") or Path(__file__).resolve().parent).expanduser()
+
+
+def _version() -> str:
+    """Read the version from pyproject.toml, then from installed metadata."""
+    pyproject = ROOT / "pyproject.toml"
+    try:
+        m = re.search(r'^version\s*=\s*"([^"]+)"', pyproject.read_text(encoding="utf-8"), re.M)
+    except OSError:
+        m = None
+    if m:
+        return m.group(1)
+    try:
+        from importlib.metadata import version
+        return version("assay-os")
+    except Exception:
+        return "0.0.0"
+
+
+VERSION = _version()
 
 
 # ---------- 工具发现 ----------
@@ -53,16 +72,6 @@ def can_run(cmd: list[str]) -> bool:
     if os.sep in exe:
         return Path(exe).exists()
     return shutil.which(exe) is not None
-
-
-def geoveribench_available() -> bool:
-    try:
-        return subprocess.run(
-            [sys.executable, "-c", "import geoveribench"],
-            capture_output=True, timeout=30,
-        ).returncode == 0
-    except (subprocess.TimeoutExpired, OSError):
-        return False
 
 
 # ---------- 阶段 ----------
@@ -121,6 +130,8 @@ def find_manuscript(paper: Path) -> Path | None:
         if p.is_file():
             return p
     for p in sorted(paper.glob("build/*.md")):
+        if p.name.endswith(".rejected.md"):
+            continue
         return p
     return None
 
@@ -260,7 +271,11 @@ def cmd_verify(args: list[str]) -> int:
     print(f"verdict: {verdict}")
     print(f"written: {out}")
 
-    return 1 if verdict == "REJECT" else 0
+    if verdict == "REJECT":
+        return 1
+    if verdict == "EMPTY":
+        return 3
+    return 0
 
 
 BENCH_CASES = ROOT / "bench" / "cases.json"
@@ -275,7 +290,9 @@ def load_bench() -> tuple[list[dict], list[str]]:
     problems: list[str] = []
     seen: set[str] = set()
     for c in cases:
-        cid = c.get("id", "?")
+        cid = str(c.get("id", "?"))
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", cid):
+            problems.append(f"{cid}: id 只能包含字母、数字、点、下划线和连字符")
         if cid in seen:
             problems.append(f"{cid}: id 重复")
         seen.add(cid)
@@ -421,20 +438,27 @@ def op1_project_dir() -> Path:
     return Path(os.environ.get("ASSAY_OP1_DIR", str(Path.home() / "op1-pipeline"))).expanduser()
 
 
+def _read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as e:
+        raise ValueError(f"{path.name} 无法解析：{e}") from e
+
+
 def op1_summary(project: Path) -> dict | None:
     state_p = project / "pipeline" / "state.json"
     if not state_p.is_file():
         return None
-    state = json.loads(state_p.read_text(encoding="utf-8"))
+    state = _read_json(state_p)
     done = state.get("done") or []
     total = None
     cfg = project / "config" / "models.json"
     if cfg.is_file():
-        total = len((json.loads(cfg.read_text(encoding="utf-8")).get("routes") or {}))
+        total = len((_read_json(cfg).get("routes") or {}))
     gate = {}
     vp = project / "pipeline" / "verdict.json"
     if vp.is_file():
-        gate = json.loads(vp.read_text(encoding="utf-8"))
+        gate = _read_json(vp)
     return {
         "stages_done": len(done),
         "stages_total": total,
@@ -454,7 +478,10 @@ def op1_ok(s: dict) -> bool:
 
 
 def stage_pipeline(paper: Path) -> dict:
-    s = op1_summary(paper)
+    try:
+        s = op1_summary(paper)
+    except ValueError as e:
+        return {"name": "pipeline", "tool": "op1-pipeline", "status": "fail", "reason": str(e)}
     if s is None:
         return skip("pipeline", "op1-pipeline", "项目里没有 pipeline/state.json",
                     "用 op1-pipeline 建立阶段状态")
@@ -469,7 +496,11 @@ def stage_pipeline(paper: Path) -> dict:
 
 def cmd_pipeline(args: list[str]) -> int:
     project = Path(args[0]).expanduser().resolve() if args else op1_project_dir().resolve()
-    s = op1_summary(project)
+    try:
+        s = op1_summary(project)
+    except ValueError as e:
+        print(f"{project}: {e}", file=sys.stderr)
+        return 2
     if s is None:
         print(f"不是 op1 项目（没有 pipeline/state.json）：{project}", file=sys.stderr)
         return 2

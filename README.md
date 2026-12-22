@@ -83,7 +83,7 @@ ASSAY_SCIAGENT_DIR=/path/to/sciagent ./assay verify ./my-paper
 }
 ```
 
-退出码：`0` 无失败（PASS / PARTIAL），`1` 有 REJECT，`2` 用法错误。
+退出码：`0` 无失败（PASS / PARTIAL），`1` 有 REJECT，`2` 用法错误，`3` 没有任何阶段可运行（EMPTY）。
 
 ## 它不是什么
 

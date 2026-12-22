@@ -23,6 +23,16 @@ def run(*args, env=None, cwd=None):
                           cwd=str(cwd or ASSAY.parent), env=e, timeout=120)
 
 
+class VersionTest(unittest.TestCase):
+    def test_version_matches_pyproject(self):
+        import re
+        text = (ASSAY.parent / "pyproject.toml").read_text(encoding="utf-8")
+        v = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M).group(1)
+        r = run("--version")
+        self.assertEqual(r.returncode, 0)
+        self.assertIn(v, r.stdout)
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -64,7 +74,7 @@ class VerifyTest(Base):
         p = self.tmp / "empty"
         p.mkdir()
         r = run("verify", str(p))
-        self.assertEqual(r.returncode, 0)
+        self.assertEqual(r.returncode, 3)
         self.assertEqual(self.verdict(p)["verdict"], "EMPTY")
 
     def test_pass_with_stubs_is_partial_without_pipeline(self):
@@ -186,6 +196,25 @@ class PipelineTest(Base):
         p.mkdir()
         r = run("pipeline", str(p))
         self.assertEqual(r.returncode, 2)
+
+    def test_malformed_state_fails_cleanly(self):
+        p = self.project()
+        (p / "pipeline" / "state.json").write_text("{not json", encoding="utf-8")
+        r = run("pipeline", str(p))
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("Traceback", r.stderr)
+
+    def test_malformed_state_in_verify(self):
+        p = self.project()
+        (p / "spec.md").write_text("x\n", encoding="utf-8")
+        (p / "manifest.json").write_text("{}", encoding="utf-8")
+        (p / "paper.md").write_text("x\n", encoding="utf-8")
+        (p / "pipeline" / "state.json").write_text("{not json", encoding="utf-8")
+        r = run("verify", str(p), env={"ASSAY_CLAIMFORGE_CMD": "true",
+                                       "ASSAY_SCIAGENT_CMD": "true"})
+        self.assertEqual(r.returncode, 1)
+        stages = {s["name"]: s for s in self.verdict(p)["stages"]}
+        self.assertEqual(stages["pipeline"]["status"], "fail")
 
 
 class GeobenchTest(Base):
