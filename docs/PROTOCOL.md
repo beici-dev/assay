@@ -37,3 +37,4 @@ v0.1 实现 `numbers`、`claims` 与 `pipeline`；`bench` 是独立命令（`ass
 3. `skip` 必须写明原因和补救方法。
 4. 输出里不得出现密钥；命令记录只保留可公开的部分。
 5. verdict 文件写进项目目录，随项目一起归档。
+6. CLI 退出码：`0` 无失败（`PASS` / `PARTIAL`），`1` 有 `REJECT`，`2` 用法错误，`3` 全部 `skip`（`EMPTY`）。`PARTIAL` 与 `PASS` 的区分见 verdict JSON 中的 `verdict` 字段。

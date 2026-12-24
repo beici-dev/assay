@@ -68,6 +68,8 @@ def sciagent_cmd() -> list[str] | None:
 
 
 def can_run(cmd: list[str]) -> bool:
+    if not cmd or not cmd[0]:
+        return False
     exe = cmd[0]
     if os.sep in exe:
         return Path(exe).exists()

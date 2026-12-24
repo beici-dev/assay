@@ -77,6 +77,13 @@ class VerifyTest(Base):
         self.assertEqual(r.returncode, 3)
         self.assertEqual(self.verdict(p)["verdict"], "EMPTY")
 
+    def test_empty_command_override_fails_cleanly(self):
+        p = self.tmp / "empty_override"
+        p.mkdir()
+        r = run("verify", str(p), env={"ASSAY_CLAIMFORGE_CMD": ""})
+        self.assertEqual(r.returncode, 3, r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+
     def test_pass_with_stubs_is_partial_without_pipeline(self):
         p = self.paper()
         r = run("verify", str(p), env={"ASSAY_CLAIMFORGE_CMD": "true",
